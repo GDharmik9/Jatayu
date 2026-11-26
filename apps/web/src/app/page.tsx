@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import { PRESET_CITIES } from "@jatayu/physics";
+import { DailyHabitRing } from "@/components/molecules";
+import { useHaptics } from "@/hooks/useHaptics";
 import { useHouseholdProfile } from "@/hooks/useHouseholdProfile";
 import { useTelemetryPlan } from "@/hooks/useTelemetryPlan";
 import { getUiTranslations } from "@/i18n/translations";
+import { computeShieldScoreStats } from "@/utils/scoreCalculator";
 import {
   AtmosphericHero,
   CommunityWatchSection,
@@ -42,8 +45,14 @@ export default function JatayuDashboard() {
   const [activeTab, setActiveTab] = useState<TabKey>("routine");
   const [drawerOpen, setDrawerOpen] = useState(false);
 
+  const { triggerHaptic } = useHaptics();
   const { telemetry, baseline, plan, loading, error, refreshPlan } =
     useTelemetryPlan(selectedCity, profile, language, hydrated);
+
+  const habitStats = plan
+    ? computeShieldScoreStats(plan.sustainableSwaps, completedSwapIds)
+    : { shieldScore: 0, activeCount: 0, totalCount: 3 };
+  const streakDays = Math.max(1, completedSwapIds.length > 0 ? 3 : 1);
 
   return (
     <DashboardTemplate
@@ -106,10 +115,20 @@ export default function JatayuDashboard() {
         </div>
       )}
 
+      <DailyHabitRing
+        score={habitStats.shieldScore}
+        streakDays={streakDays}
+        completedTasksCount={habitStats.activeCount}
+        totalTasksCount={habitStats.totalCount}
+      />
+
       <TabPanelTemplate
         tabs={dashboardTabs}
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={(tab) => {
+          triggerHaptic("light");
+          setActiveTab(tab);
+        }}
         loading={loading}
         hasData={Boolean(plan && telemetry)}
         loadingMessage={t.loadingPlan}
@@ -135,7 +154,10 @@ export default function JatayuDashboard() {
               <ImpactSwapsSection
                 swaps={plan.sustainableSwaps}
                 completedIds={completedSwapIds}
-                onToggleSwap={toggleSwapCompleted}
+                onToggleSwap={(id) => {
+                  triggerHaptic("success");
+                  toggleSwapCompleted(id);
+                }}
                 city={selectedCity}
                 aqi={telemetry.aqi}
               />

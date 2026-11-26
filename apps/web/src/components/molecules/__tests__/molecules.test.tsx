@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  DailyHabitRing,
   MemberStepper,
   RoutineTimelineItem,
   SwapImpactCard,
@@ -55,5 +56,22 @@ describe("molecules/__tests__/molecules.test.tsx", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Mark Done" }));
     expect(onToggle).toHaveBeenCalledWith("swap-1");
+  });
+
+  it("renders DailyHabitRing with score, streak, and alert button", () => {
+    render(
+      <DailyHabitRing
+        score={67}
+        streakDays={5}
+        completedTasksCount={2}
+        totalTasksCount={3}
+      />
+    );
+    expect(screen.getByText("67%")).toBeTruthy();
+    expect(screen.getByText("5 Day Winter Shield Streak")).toBeTruthy();
+    expect(screen.getByText("2 of 3 habits completed today")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: /Enable Inversion Alerts/i })
+    ).toBeTruthy();
   });
 });

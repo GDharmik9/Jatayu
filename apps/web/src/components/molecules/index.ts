@@ -7,3 +7,4 @@ export * from "./SwapImpactCard";
 export * from "./WellnessTipCard";
 export * from "./QuickPromptChips";
 export * from "./VoiceMicButton";
+export * from "./DailyHabitRing";
