@@ -1,0 +1,25 @@
+# .cursorrules — Jatayu Engineering & AI Guardrails
+
+You are working on Jatayu ("Atmospheric Intelligence for Families"), a Turborepo + pnpm TypeScript monorepo.
+
+1. NON-DESTRUCTIVE CODE POLICY:
+   - Never delete or destructively overwrite existing working files.
+   - Before replacing any existing implementation, copy/move it to `src/_archive/<timestamp>_<filename>` or `<name>.legacy.ts` with a `@deprecated` header.
+
+2. DOCS-FIRST & CONTINUOUS SYNC:
+   - Read `.ai/INDEX.md` and the relevant `docs/` subfolder before modifying architecture, AI prompts/schemas, backend routes, or frontend components.
+   - Keep `docs/` synchronized with any schema, API, or component changes.
+
+3. STRICT MONOREPO BOUNDARIES:
+   - `@jatayu/types`: Pure TypeScript interfaces only (no runtime dependencies).
+   - `@jatayu/physics`: Deterministic telemetry, BLH inversion math, and emission constants.
+   - `@jatayu/ai`: `@google/genai` (`gemini-2.5-flash`) client, `responseSchema` definitions, and system instructions.
+   - `apps/web`: Next.js App Router, Atomic Design (`atoms/`, `molecules/`, `organisms/`, `templates/`), hooks, services, stores, utils.
+
+4. GEMINI STRUCTURED OUTPUT RULES:
+   - Always set `responseMimeType: "application/json"` and `responseSchema`.
+   - Enforce trilingual directives (`en`, `hi`, `hi-Latn`) while keeping scientific tokens (`AQI`, `PM2.5`, `CO2`, `NOx`, `N95`) readable.
+   - Enforce medical safety: never suggest high-sugar remedies (e.g., jaggery) if `"Diabetes / Metabolic"` is present.
+
+5. TEST-WHILE-BUILDING:
+   - Every new or refactored module must include a `*.test.ts` or `*.test.tsx` test file verified via Vitest.
