@@ -1,9 +1,9 @@
 "use client";
 
-import { ShieldAlert, Settings2, Globe } from "lucide-react";
+import { Settings2, Globe } from "lucide-react";
 import { PRESET_CITIES } from "@jatayu/physics";
 import type { HouseholdProfile, SupportedLanguage } from "@jatayu/types";
-import { IconBox } from "@/components/atoms";
+import { JatayuLogo } from "@/components/atoms";
 import { getUiTranslations } from "@/i18n/translations";
 import { countHouseholdMembers } from "@/utils/formatters";
 
@@ -31,16 +31,14 @@ export function Navbar({
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
       <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <IconBox>
-            <ShieldAlert className="w-5 h-5" />
-          </IconBox>
+          <JatayuLogo className="w-50 h-40 shrink-0" />
           <div>
-            <span className="font-extrabold text-lg tracking-tight text-slate-900">
+            {/* <span className="font-extrabold text-lg tracking-tight text-slate-900">
               JATAYU
-            </span>
+            </span> 
             <span className="hidden sm:inline-block ml-2 text-xs font-medium text-slate-500">
               {t.tagline}
-            </span>
+            </span>*/}
           </div>
         </div>
 

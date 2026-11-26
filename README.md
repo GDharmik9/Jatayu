@@ -10,7 +10,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x%20Strict-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![Gemini](https://img.shields.io/badge/Google%20GenAI-gemini--2.5--flash-4285F4?style=flat-square&logo=google)](https://ai.google.dev/)
 [![Turborepo](https://img.shields.io/badge/Turborepo-pnpm%20Workspaces-EF4444?style=flat-square&logo=turborepo)](https://turbo.build/)
-[![Vitest](https://img.shields.io/badge/Vitest-25%20Suites%20%7C%2079%20Tests-6E9F18?style=flat-square&logo=vitest)](https://vitest.dev/)
+[![Vitest](https://img.shields.io/badge/Vitest-28%20Suites%20%7C%2087%20Tests-6E9F18?style=flat-square&logo=vitest)](https://vitest.dev/)
 
 [**📚 Documentation Portal (`docs/README.md`)**](./docs/README.md) · [**🏗️ Architecture (`HLD`)**](./docs/01-architecture/HLD.md) · [**🤖 AI & Guardrails**](./docs/02-llm-and-ai/LLM_ARCHITECTURE.md) · [**🔌 API Contracts**](./docs/03-backend/API_SPECIFICATION.md) · [**⚛️ Atomic UI**](./docs/04-frontend/ATOMIC_DESIGN_SYSTEM.md) · [**🧪 QA & Tests**](./docs/05-testing-and-qa/TESTING_STRATEGY.md)
 
@@ -18,12 +18,47 @@
 
 ---
 
-## 🌟 Why Jatayu?
+## 🌟 Chosen Vertical & Problem Statement
 
-Standard weather apps show a single scary red AQI number. **Jatayu** answers the real questions families face every winter morning:
-- *Is smog trapped at ground level right now, and what exact 2-hour afternoon window is safest to open windows?*
-- *How do we protect a toddler, an elderly parent with asthma, and an LPG-heated kitchen with zero air purifiers?*
-- *If we have to drive 14 km today, what is the exact personal exposure and community emission trade-off?*
+- **Chosen Vertical:** **Urban Air Quality, Winter Smog & Family Respiratory Health** (*Environmental Intelligence Assistant for Urban Families*).
+- **Problem:** Standard weather apps show a single static red AQI number. **Jatayu** answers the real decisions families face every winter morning:
+  - *Is smog trapped at ground level right now, and what exact 2-hour afternoon window is safest to open windows?*
+  - *How do we protect a toddler, an elderly parent with asthma, and an LPG-heated kitchen with zero air purifiers?*
+  - *If we have to drive 14 km today, what is the exact personal exposure and community emission trade-off?*
+
+---
+
+## 🧠 Approach & Logic
+
+1. **Deterministic Physics First (Zero Math Hallucinations):**
+   - `@jatayu/physics` fetches live **Open-Meteo** `boundary_layer_height` (BLH) and wind speed alongside **WAQI** AQI/PM2.5/PM10 with a 3-second `AbortController` timeout and deterministic city fallbacks.
+   - `classifyInversionRisk` flags `HIGH` risk when `BLH < 300m && wind < 8 km/h`; `findPeakSafeWindow` scans the 24-hour BLH curve (10:00–17:00) for the highest 3-hour rolling thermal-lift window; `computeBaselineMetrics` computes round-trip commute emissions and Berkeley Earth cigarette equivalence (`PM2.5 / 22`).
+2. **Progressive AI + Offline Resilience:**
+   - **0ms Instant Load:** `useTelemetryPlan` immediately renders a deterministic physics + fallback plan snapshot (`buildFallbackPlan`) so the dashboard never blanks while waiting for external APIs.
+   - **Local Caching & Instant i18n:** `/api/plan` responses are cached in `localStorage` for 15 minutes per `(city, language, profile)`, and static UI chrome switches instantaneously across `EN / हिं / Hinglish` via `apps/web/src/i18n/translations.ts` with zero API calls.
+   - **Structured GenAI (`@jatayu/ai`):** Calls `gemini-3.5-flash-lite` (overridable via `GEMINI_MODEL`) with strict `responseSchema` JSON enforcement, conflict resolution (indoor cooking vs. outdoor smog), and medical safety rules (e.g., excluding jaggery when `Diabetes / Metabolic` is selected).
+3. **Security & Efficiency:**
+   - All `/api/*` routes are hardened by `withApiGuard` (`apps/web/src/lib/apiGuard.ts`): Origin/CORS lock (`403`), `crypto.timingSafeEqual` API key / 15-minute HMAC-SHA256 browser session tokens (`401`), sliding-window rate limits (`429` + `Retry-After`), and payload size guards (`413`).
+
+---
+
+## ⚙️ How the Solution Works
+
+1. **Instant Landing & Personalization:** Opens with a pre-loaded default family profile (`2 Adults, 1 Child, 1 Senior, Asthma, 0 Purifiers, LPG Gas, 14 km Solo Car`) in `localStorage`; users can customize members, sensitivities, fuel, commute, and budget in the slide-over `HouseholdDrawer`.
+2. **Safe Routine & Kitchen Lung-Shield:** Time-blocked daily schedule (`AVOID_OUTDOORS`, `CAUTION`, `SAFE`) locked to the city's `peakSafeWindow`, paired with medically filtered dietary tips.
+3. **Multimodal Room Vision Audit:** Client-side `<canvas>` compresses room/kitchen photos (`<1024px` JPEG) before `POST /api/audit` inspects infiltration gaps and outputs 3 budget-ranked fixes.
+4. **Direct Impact Swaps & Scorecard Export:** Dual-metric habit swaps update a live Shield Score (`0–100`) and export a PNG **Clean Breath Scorecard** via `html-to-image`.
+5. **Scrollable "What-If" Side Assistant & Voice Input:** Full-height right-docked panel (`WhatIfChatBar`) with multi-turn scrollable history, Hide toggle, and browser-native Web Speech API (`hi-IN` / `en-IN`).
+6. **Community Smog Watch:** Neighborhood incident logger + AI hotspot clustering with 1-click Municipal/PCB complaint and RWA WhatsApp notice drafts.
+
+---
+
+## 📋 Assumptions Made
+
+- **Zero-Auth Client Persistence:** Household profiles, language preference, and completed swaps are stored in browser `localStorage` so families get instant value without creating an account.
+- **Commute & Exposure Constants:** Daily commute emissions assume a round trip (`commuteDistanceKm * 2`) using standard passenger-km factors (`Solo Car`: 170g CO₂/km, `Two-Wheeler`: 65g CO₂/km, `Metro/Bus`: 25g CO₂/km); cigarette equivalence uses the Berkeley Earth rule (`PM2.5 / 22`).
+- **External API Fallbacks:** `WAQI_TOKEN=demo` only serves sample feeds; deterministic city snapshots ensure uninterrupted operation when `WAQI_TOKEN` or `GEMINI_API_KEY` is unavailable or rate-limited.
+- **Community Store:** `/api/community` uses an in-memory store pre-seeded with 4 realistic neighborhood reports for zero-database setup.
 
 ---
 
@@ -116,7 +151,7 @@ All test suites and typechecks are tracked in [docs/05-testing-and-qa/COMPONENT_
 
 | Command | Scope | Current Status |
 | :--- | :--- | :--- |
-| `pnpm test` | Runs Vitest across `@jatayu/types`, `@jatayu/physics`, `@jatayu/ai`, and `apps/web` | **25 files · 79 tests passing** |
+| `pnpm test` | Runs Vitest across `@jatayu/types`, `@jatayu/physics`, `@jatayu/ai`, and `apps/web` | **28 files · 87 tests passing** |
 | `pnpm -r typecheck` | Strict `tsc --noEmit` across all 4 workspace projects | **0 errors** |
 | `pnpm --filter web build` | Production Next.js 15 App Router build (`/` + 4 API routes) | **Passing** |
 

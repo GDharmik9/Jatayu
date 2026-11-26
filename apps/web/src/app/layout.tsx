@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Jatayu — Atmospheric Intelligence for Families",
   description:
     "GenAI-powered Urban Air Quality & Winter Smog Assistant translating live pollution physics into personalized family action.",
+  icons: {
+    icon: "/jatayu-logo.webp",
+  },
 };
 
 export default function RootLayout({

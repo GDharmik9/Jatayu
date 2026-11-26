@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import { Check, Copy, Download, X } from "lucide-react";
-import { Button } from "@/components/atoms";
+import { Button, JatayuLogo } from "@/components/atoms";
 
 interface CleanBreathScorecardModalProps {
   open: boolean;
@@ -69,8 +69,9 @@ export function CleanBreathScorecardModal({
           className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white p-6 space-y-4"
         >
           <div className="flex items-center justify-between">
-            <span className="font-black tracking-wider text-amber-400 text-sm">
-              🦅 JATAYU AI
+            <span className="inline-flex items-center gap-2 font-black tracking-wider text-amber-400 text-sm">
+              <JatayuLogo className="w-6 h-6" />
+              JATAYU AI
             </span>
             <span className="text-xs bg-white/10 px-2.5 py-1 rounded-full">
               {city} • AQI {aqi}
