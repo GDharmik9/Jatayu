@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PRESET_CITIES } from "@jatayu/physics";
 import { useHouseholdProfile } from "@/hooks/useHouseholdProfile";
 import { useTelemetryPlan } from "@/hooks/useTelemetryPlan";
+import { getUiTranslations } from "@/i18n/translations";
 import {
   AtmosphericHero,
   CommunityWatchSection,
@@ -18,13 +19,6 @@ import { DashboardTemplate, TabPanelTemplate } from "@/components/templates";
 
 type TabKey = "routine" | "indoor" | "impact" | "community";
 
-const DASHBOARD_TABS = [
-  { id: "routine", label: "🕒 Safe Routine & Lung-Shield" },
-  { id: "indoor", label: "🏠 Indoor Hacks & Vision Audit" },
-  { id: "impact", label: "🌱 Direct Impact & Swaps" },
-  { id: "community", label: "📢 Community Smog Watch" },
-] as const;
-
 export default function JatayuDashboard() {
   const {
     profile,
@@ -35,6 +29,14 @@ export default function JatayuDashboard() {
     toggleSwapCompleted,
     hydrated,
   } = useHouseholdProfile();
+
+  const t = getUiTranslations(language);
+  const dashboardTabs = [
+    { id: "routine", label: t.tabs.routine },
+    { id: "indoor", label: t.tabs.indoor },
+    { id: "impact", label: t.tabs.impact },
+    { id: "community", label: t.tabs.community },
+  ] as const;
 
   const [selectedCity, setSelectedCity] = useState(PRESET_CITIES[0].name);
   const [activeTab, setActiveTab] = useState<TabKey>("routine");
@@ -61,6 +63,7 @@ export default function JatayuDashboard() {
           baselineMetrics={baseline}
           plan={plan}
           loading={loading}
+          language={language}
         />
       }
       drawer={
@@ -104,11 +107,12 @@ export default function JatayuDashboard() {
       )}
 
       <TabPanelTemplate
-        tabs={DASHBOARD_TABS}
+        tabs={dashboardTabs}
         activeTab={activeTab}
         onTabChange={setActiveTab}
         loading={loading}
         hasData={Boolean(plan && telemetry)}
+        loadingMessage={t.loadingPlan}
       >
         {plan && telemetry && (
           <>

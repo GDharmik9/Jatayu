@@ -16,8 +16,8 @@ import {
 } from "../index";
 
 describe("@jatayu/ai (ai.test.ts)", () => {
-  it("exports createGeminiClient, singleton ai, and GEMINI_MODEL = gemini-2.5-flash", () => {
-    expect(GEMINI_MODEL).toBe("gemini-2.5-flash");
+  it("exports createGeminiClient, singleton ai, and GEMINI_MODEL = gemini-3.5-flash-lite", () => {
+    expect(GEMINI_MODEL).toBe("gemini-3.5-flash-lite");
     expect(ai).toBeDefined();
     const customClient = createGeminiClient("test-key");
     expect(customClient.models).toBeDefined();

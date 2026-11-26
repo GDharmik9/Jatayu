@@ -18,7 +18,7 @@ export function DashboardTemplate({
   bottomBar,
 }: DashboardTemplateProps) {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-32">
+    <div className="min-h-screen bg-slate-50 text-slate-900 pb-16">
       {navbar}
       <main className="max-w-5xl mx-auto px-4 pt-6 space-y-6">
         {hero}

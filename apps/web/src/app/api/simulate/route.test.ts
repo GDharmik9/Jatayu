@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { resetRateLimitStore } from "@/lib/apiGuard";
 import { POST } from "./route";
 
 const mockSim = {
@@ -32,10 +33,18 @@ vi.mock("@jatayu/ai", () => ({
 }));
 
 describe("POST /api/simulate", () => {
+  beforeEach(() => {
+    resetRateLimitStore();
+    process.env.JATAYU_API_KEY = "test-api-key";
+  });
+
   it("returns structured A/B simulation comparison", async () => {
     const req = new Request("http://localhost/api/simulate", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": "test-api-key",
+      },
       body: JSON.stringify({
         message: "Compare driving 14 km vs Metro",
         telemetry: { city: "New Delhi", aqi: 382 },

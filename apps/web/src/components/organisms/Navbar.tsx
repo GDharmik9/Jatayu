@@ -4,6 +4,7 @@ import { ShieldAlert, Settings2, Globe } from "lucide-react";
 import { PRESET_CITIES } from "@jatayu/physics";
 import type { HouseholdProfile, SupportedLanguage } from "@jatayu/types";
 import { IconBox } from "@/components/atoms";
+import { getUiTranslations } from "@/i18n/translations";
 import { countHouseholdMembers } from "@/utils/formatters";
 
 interface NavbarProps {
@@ -24,6 +25,7 @@ export function Navbar({
   onOpenDrawer,
 }: NavbarProps) {
   const totalMembers = countHouseholdMembers(profile.members);
+  const t = getUiTranslations(language);
 
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
@@ -37,7 +39,7 @@ export function Navbar({
               JATAYU
             </span>
             <span className="hidden sm:inline-block ml-2 text-xs font-medium text-slate-500">
-              Atmospheric Intelligence
+              {t.tagline}
             </span>
           </div>
         </div>
@@ -87,7 +89,8 @@ export function Navbar({
           >
             <Settings2 className="w-4 h-4 text-amber-400" />
             <span>
-              {totalMembers} Members • {profile.purifiersOwned} Purifier
+              {totalMembers} {t.membersLabel} • {profile.purifiersOwned}{" "}
+              {t.purifierLabel}
             </span>
           </button>
         </div>

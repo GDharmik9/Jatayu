@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { resetRateLimitStore } from "@/lib/apiGuard";
 import { POST } from "./route";
 
 const mockAudit = {
@@ -40,12 +41,18 @@ vi.mock("@jatayu/ai", () => ({
 }));
 
 describe("POST /api/audit", () => {
+  beforeEach(() => {
+    resetRateLimitStore();
+    process.env.JATAYU_API_KEY = "test-api-key";
+  });
+
   it("returns 400 when no image file is provided", async () => {
     const formData = new FormData();
     formData.append("roomNote", "Living room");
 
     const req = new Request("http://localhost/api/audit", {
       method: "POST",
+      headers: { "x-api-key": "test-api-key" },
       body: formData,
     });
 
@@ -66,6 +73,7 @@ describe("POST /api/audit", () => {
 
     const req = new Request("http://localhost/api/audit", {
       method: "POST",
+      headers: { "x-api-key": "test-api-key" },
       body: formData,
     });
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as planPost } from "@/app/api/plan/route";
 import { POST as auditPost } from "@/app/api/audit/route";
 import { POST as simulatePost } from "@/app/api/simulate/route";
@@ -6,6 +6,7 @@ import {
   GET as communityGet,
   POST as communityPost,
 } from "@/app/api/community/route";
+import { resetRateLimitStore } from "@/lib/apiGuard";
 
 vi.mock("@jatayu/physics", () => ({
   getTelemetryContext: vi.fn(async () => ({
@@ -33,8 +34,23 @@ vi.mock("@jatayu/physics", () => ({
 }));
 
 vi.mock("@jatayu/ai", () => ({
-  GEMINI_MODEL: "gemini-2.5-flash",
+  GEMINI_MODEL: "gemini-3.5-flash-lite",
   getLanguageDirective: vi.fn(() => "Respond in English."),
+  buildFallbackPlan: vi.fn(() => ({
+    smogAlertHeadline: "Fallback headline",
+    inversionExplanation: "Fallback explanation",
+    shelterInPlaceMode: false,
+    dailyRoutine: [],
+    iaqHacks: [],
+    sustainableSwaps: [],
+    wellnessTips: [],
+  })),
+  buildFallbackCommunityDigest: vi.fn(() => ({
+    aiClusterSummary: "Fallback cluster",
+    hotspotSeverity: "MODERATE",
+    municipalComplaintDraft: "Fallback draft",
+    rwaWhatsAppNotice: "Fallback notice",
+  })),
   jatayuPlanSchema: {},
   roomAuditSchema: {},
   whatIfSimulationSchema: {},
@@ -105,10 +121,19 @@ vi.mock("@jatayu/ai", () => ({
 }));
 
 describe("API Routes Integration Suite (src/__tests__/api.routes.test.ts)", () => {
+  beforeEach(() => {
+    resetRateLimitStore();
+    process.env.JATAYU_API_KEY = "test-api-key";
+    process.env.GEMINI_API_KEY = "test-gemini-key";
+  });
+
   it("POST /api/plan returns telemetry, baselineMetrics, and plan", async () => {
     const req = new Request("http://localhost/api/plan", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": "test-api-key",
+      },
       body: JSON.stringify({
         city: "New Delhi",
         preferredLanguage: "en",
@@ -136,6 +161,7 @@ describe("API Routes Integration Suite (src/__tests__/api.routes.test.ts)", () =
   it("POST /api/audit returns 400 without image and 200 with image", async () => {
     const emptyReq = new Request("http://localhost/api/audit", {
       method: "POST",
+      headers: { "x-api-key": "test-api-key" },
       body: new FormData(),
     });
     expect((await auditPost(emptyReq)).status).toBe(400);
@@ -149,6 +175,7 @@ describe("API Routes Integration Suite (src/__tests__/api.routes.test.ts)", () =
     );
     const validReq = new Request("http://localhost/api/audit", {
       method: "POST",
+      headers: { "x-api-key": "test-api-key" },
       body: formData,
     });
     const res = await auditPost(validReq);
@@ -160,7 +187,10 @@ describe("API Routes Integration Suite (src/__tests__/api.routes.test.ts)", () =
   it("POST /api/simulate returns structured A/B comparison", async () => {
     const req = new Request("http://localhost/api/simulate", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": "test-api-key",
+      },
       body: JSON.stringify({
         message: "Drive 14 km vs Metro",
         telemetry: { aqi: 382 },
@@ -175,7 +205,9 @@ describe("API Routes Integration Suite (src/__tests__/api.routes.test.ts)", () =
 
   it("GET & POST /api/community manage reports and return AI digest", async () => {
     const getRes = await communityGet(
-      new Request("http://localhost/api/community?city=New%20Delhi")
+      new Request("http://localhost/api/community?city=New%20Delhi", {
+        headers: { "x-api-key": "test-api-key" },
+      })
     );
     expect(getRes.status).toBe(200);
     const getData = await getRes.json();
@@ -185,7 +217,10 @@ describe("API Routes Integration Suite (src/__tests__/api.routes.test.ts)", () =
     const postRes = await communityPost(
       new Request("http://localhost/api/community", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": "test-api-key",
+        },
         body: JSON.stringify({
           city: "New Delhi",
           neighborhood: "Hauz Khas",

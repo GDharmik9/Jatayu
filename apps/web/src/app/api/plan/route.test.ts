@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { resetRateLimitStore } from "@/lib/apiGuard";
 import { POST } from "./route";
 
 const mockTelemetry = {
@@ -43,8 +44,12 @@ const generateContentMock = vi.fn(async () => ({
 }));
 
 vi.mock("@jatayu/ai", () => ({
-  GEMINI_MODEL: "gemini-2.5-flash",
+  GEMINI_MODEL: "gemini-3.5-flash-lite",
   getLanguageDirective: vi.fn(() => "Respond in English."),
+  buildFallbackPlan: vi.fn(() => ({
+    ...mockPlan,
+    smogAlertHeadline: "Fallback deterministic plan",
+  })),
   jatayuPlanSchema: {},
   PLAN_SYSTEM_INSTRUCTION: "System",
   getAiClient: () => ({
@@ -55,10 +60,19 @@ vi.mock("@jatayu/ai", () => ({
 }));
 
 describe("POST /api/plan", () => {
+  beforeEach(() => {
+    resetRateLimitStore();
+    process.env.JATAYU_API_KEY = "test-api-key";
+    process.env.GEMINI_API_KEY = "test-gemini-key";
+  });
+
   it("returns telemetry, baselineMetrics, and structured plan", async () => {
     const req = new Request("http://localhost/api/plan", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": "test-api-key",
+      },
       body: JSON.stringify({
         city: "New Delhi",
         preferredLanguage: "en",
@@ -84,18 +98,22 @@ describe("POST /api/plan", () => {
     expect(json.plan.smogAlertHeadline).toBe(mockPlan.smogAlertHeadline);
   });
 
-  it("returns 500 when Gemini generation throws", async () => {
+  it("falls back gracefully with 200 OK when Gemini generation throws", async () => {
     generateContentMock.mockRejectedValueOnce(new Error("API failure"));
 
     const req = new Request("http://localhost/api/plan", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": "test-api-key",
+      },
       body: JSON.stringify({ city: "New Delhi", profile: {} }),
     });
 
     const res = await POST(req);
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(200);
     const json = await res.json();
-    expect(json.error).toBe("Unable to generate atmospheric plan.");
+    expect(json.planSource).toBe("FALLBACK");
+    expect(json.plan.smogAlertHeadline).toBe("Fallback deterministic plan");
   });
 });

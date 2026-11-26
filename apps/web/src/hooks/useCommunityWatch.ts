@@ -2,7 +2,21 @@
 
 import { useState, useEffect, useCallback } from "react";
 import type { CommunityDigestResponse, SmogReport } from "@jatayu/types";
-import { fetchCommunityDigest, submitSmogReport } from "@/services/apiClient";
+import {
+  fetchCommunityDigest,
+  submitSmogReport,
+  type CommunityApiResponse,
+} from "@/services/apiClient";
+
+const COMMUNITY_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const communityMemoryCache = new Map<
+  string,
+  { cachedAt: number; data: CommunityApiResponse }
+>();
+
+export function clearCommunityCache(): void {
+  communityMemoryCache.clear();
+}
 
 export function useCommunityWatch(city: string) {
   const [reports, setReports] = useState<SmogReport[]>([]);
@@ -18,18 +32,32 @@ export function useCommunityWatch(city: string) {
     setTimeout(() => setCopiedKey(null), 2000);
   };
 
-  const loadCommunity = useCallback(async () => {
-    try {
-      const data = await fetchCommunityDigest(city);
-      setReports(data.reports || []);
-      setDigest(data);
-    } catch {
-      // Non-fatal: keep existing feed if transient network issue occurs
-    }
-  }, [city]);
+  const loadCommunity = useCallback(
+    async (force = false) => {
+      const cacheKey = city.toLowerCase();
+      if (!force) {
+        const cached = communityMemoryCache.get(cacheKey);
+        if (cached && Date.now() - cached.cachedAt < COMMUNITY_CACHE_TTL_MS) {
+          setReports(cached.data.reports || []);
+          setDigest(cached.data);
+          return;
+        }
+      }
+
+      try {
+        const data = await fetchCommunityDigest(city);
+        communityMemoryCache.set(cacheKey, { cachedAt: Date.now(), data });
+        setReports(data.reports || []);
+        setDigest(data);
+      } catch {
+        // Non-fatal: keep existing feed if transient network issue occurs
+      }
+    },
+    [city]
+  );
 
   useEffect(() => {
-    loadCommunity();
+    loadCommunity(false);
   }, [loadCommunity]);
 
   const submitReport = async (
@@ -46,6 +74,10 @@ export function useCommunityWatch(city: string) {
         category,
         description,
       });
+      communityMemoryCache.set(city.toLowerCase(), {
+        cachedAt: Date.now(),
+        data,
+      });
       setReports(data.reports || []);
       setDigest(data);
       return true;
@@ -61,7 +93,7 @@ export function useCommunityWatch(city: string) {
     digest,
     submitting,
     submitReport,
-    reload: loadCommunity,
+    reload: () => loadCommunity(true),
     copiedKey,
     copyText,
   };

@@ -10,8 +10,8 @@ import {
 } from "../index";
 
 describe("@jatayu/ai client & prompt guardrails", () => {
-  it("uses gemini-2.5-flash and returns a GoogleGenAI client", () => {
-    expect(GEMINI_MODEL).toBe("gemini-2.5-flash");
+  it("uses gemini-3.5-flash-lite and returns a GoogleGenAI client", () => {
+    expect(GEMINI_MODEL).toBe("gemini-3.5-flash-lite");
     const client = getAiClient();
     expect(client).toBeDefined();
     expect(client.models).toBeDefined();

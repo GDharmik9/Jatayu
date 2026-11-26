@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import {
+  buildFallbackCommunityDigest,
   getAiClient,
   COMMUNITY_SYSTEM_INSTRUCTION,
   communityDigestSchema,
   GEMINI_MODEL,
 } from "@jatayu/ai";
 import type { SmogReport } from "@jatayu/types";
+import { withApiGuard } from "@/lib/apiGuard";
 
-// Pre-seeded realistic reports so the community feed is immediately active during demos
 const REPORTS_STORE: SmogReport[] = [
   {
     id: "rep-1",
@@ -52,7 +53,12 @@ const REPORTS_STORE: SmogReport[] = [
 ];
 
 async function buildDigest(city: string, reports: SmogReport[]) {
-  const prompt = `
+  if (!process.env.GEMINI_API_KEY) {
+    return buildFallbackCommunityDigest(city, reports);
+  }
+
+  try {
+    const prompt = `
 City: ${city}
 Recent Resident Smog Reports:
 ${JSON.stringify(reports, null, 2)}
@@ -60,66 +66,81 @@ ${JSON.stringify(reports, null, 2)}
 Cluster these reports, assess hotspot severity, and draft a formal Municipal Pollution Control complaint plus a concise RWA WhatsApp notice.
 `;
 
-  const ai = getAiClient();
-  const response = await ai.models.generateContent({
-    model: GEMINI_MODEL,
-    contents: prompt,
-    config: {
-      systemInstruction: COMMUNITY_SYSTEM_INSTRUCTION,
-      responseMimeType: "application/json",
-      responseSchema: communityDigestSchema,
-      temperature: 0.3,
-    },
-  });
+    const ai = getAiClient();
+    const response = await ai.models.generateContent({
+      model: GEMINI_MODEL,
+      contents: prompt,
+      config: {
+        systemInstruction: COMMUNITY_SYSTEM_INSTRUCTION,
+        responseMimeType: "application/json",
+        responseSchema: communityDigestSchema,
+        temperature: 0.3,
+      },
+    });
 
-  return JSON.parse(response.text || "{}");
+    return JSON.parse(response.text || "{}");
+  } catch {
+    return buildFallbackCommunityDigest(city, reports);
+  }
 }
 
 export async function GET(req: Request) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const city = searchParams.get("city") || "New Delhi";
-    const cityReports = REPORTS_STORE.filter(
-      (r) => r.city.toLowerCase() === city.toLowerCase()
-    );
-    const activeList = cityReports.length > 0 ? cityReports : REPORTS_STORE;
-    const digest = await buildDigest(city, activeList);
+  return withApiGuard(
+    req,
+    async (guardedReq) => {
+      try {
+        const { searchParams } = new URL(guardedReq.url);
+        const city = searchParams.get("city") || "New Delhi";
+        const cityReports = REPORTS_STORE.filter(
+          (r) => r.city.toLowerCase() === city.toLowerCase()
+        );
+        const activeList = cityReports.length > 0 ? cityReports : REPORTS_STORE;
+        const digest = await buildDigest(city, activeList);
 
-    return NextResponse.json({ reports: activeList, ...digest });
-  } catch (error) {
-    console.error("Jatayu GET /api/community error:", error);
-    return NextResponse.json(
-      { error: "Failed to load community smog watch." },
-      { status: 500 }
-    );
-  }
+        return NextResponse.json({ reports: activeList, ...digest });
+      } catch (error) {
+        console.error("Jatayu GET /api/community error:", error);
+        return NextResponse.json(
+          { error: "Failed to load community smog watch." },
+          { status: 500 }
+        );
+      }
+    },
+    { maxRequests: 20, windowMs: 60_000, maxBodyBytes: 32 * 1024 }
+  );
 }
 
 export async function POST(req: Request) {
-  try {
-    const body = await req.json();
-    const newReport: SmogReport = {
-      id: `rep-${Date.now()}`,
-      city: body.city || "New Delhi",
-      neighborhood: body.neighborhood || "Local Sector",
-      category: body.category || "GARBAGE_BURNING",
-      description: body.description,
-      reportedAt: "Just now",
-      upvotes: 1,
-    };
+  return withApiGuard(
+    req,
+    async (guardedReq) => {
+      try {
+        const body = await guardedReq.json();
+        const newReport: SmogReport = {
+          id: `rep-${Date.now()}`,
+          city: body.city || "New Delhi",
+          neighborhood: body.neighborhood || "Local Sector",
+          category: body.category || "GARBAGE_BURNING",
+          description: body.description,
+          reportedAt: "Just now",
+          upvotes: 1,
+        };
 
-    REPORTS_STORE.unshift(newReport);
-    const cityReports = REPORTS_STORE.filter(
-      (r) => r.city.toLowerCase() === newReport.city.toLowerCase()
-    );
-    const digest = await buildDigest(newReport.city, cityReports);
+        REPORTS_STORE.unshift(newReport);
+        const cityReports = REPORTS_STORE.filter(
+          (r) => r.city.toLowerCase() === newReport.city.toLowerCase()
+        );
+        const digest = await buildDigest(newReport.city, cityReports);
 
-    return NextResponse.json({ reports: cityReports, ...digest });
-  } catch (error) {
-    console.error("Jatayu POST /api/community error:", error);
-    return NextResponse.json(
-      { error: "Failed to submit smog report." },
-      { status: 500 }
-    );
-  }
+        return NextResponse.json({ reports: cityReports, ...digest });
+      } catch (error) {
+        console.error("Jatayu POST /api/community error:", error);
+        return NextResponse.json(
+          { error: "Failed to submit smog report." },
+          { status: 500 }
+        );
+      }
+    },
+    { maxRequests: 20, windowMs: 60_000, maxBodyBytes: 32 * 1024 }
+  );
 }

@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { resetRateLimitStore } from "@/lib/apiGuard";
 import { GET, POST } from "./route";
 
 const mockDigest = {
@@ -9,9 +10,10 @@ const mockDigest = {
 };
 
 vi.mock("@jatayu/ai", () => ({
-  GEMINI_MODEL: "gemini-2.5-flash",
+  GEMINI_MODEL: "gemini-3.5-flash-lite",
   COMMUNITY_SYSTEM_INSTRUCTION: "Community system",
   communityDigestSchema: {},
+  buildFallbackCommunityDigest: vi.fn(() => mockDigest),
   getAiClient: () => ({
     models: {
       generateContent: vi.fn(async () => ({
@@ -22,8 +24,16 @@ vi.mock("@jatayu/ai", () => ({
 }));
 
 describe("/api/community", () => {
+  beforeEach(() => {
+    resetRateLimitStore();
+    process.env.JATAYU_API_KEY = "test-api-key";
+    process.env.GEMINI_API_KEY = "test-gemini-key";
+  });
+
   it("GET returns pre-seeded reports and AI digest for a city", async () => {
-    const req = new Request("http://localhost/api/community?city=New%20Delhi");
+    const req = new Request("http://localhost/api/community?city=New%20Delhi", {
+      headers: { "x-api-key": "test-api-key" },
+    });
     const res = await GET(req);
     expect(res.status).toBe(200);
     const json = await res.json();
@@ -35,7 +45,10 @@ describe("/api/community", () => {
   it("POST prepends a new report and returns updated digest", async () => {
     const req = new Request("http://localhost/api/community", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": "test-api-key",
+      },
       body: JSON.stringify({
         city: "New Delhi",
         neighborhood: "Saket Block J",

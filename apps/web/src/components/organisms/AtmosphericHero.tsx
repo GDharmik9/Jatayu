@@ -4,16 +4,19 @@ import { Wind, Layers, Cigarette, Clock, AlertTriangle } from "lucide-react";
 import type {
   BaselineMetrics,
   JatayuPlanResponse,
+  SupportedLanguage,
   TelemetryContext,
 } from "@jatayu/types";
 import { SeverityPill, StatCounter } from "@/components/atoms";
 import { AqiGaugeCard } from "@/components/molecules";
+import { getUiTranslations } from "@/i18n/translations";
 
 interface AtmosphericHeroProps {
   telemetry: TelemetryContext | null;
   baselineMetrics: BaselineMetrics | null;
   plan: JatayuPlanResponse | null;
   loading: boolean;
+  language?: SupportedLanguage;
 }
 
 export function AtmosphericHero({
@@ -21,7 +24,9 @@ export function AtmosphericHero({
   baselineMetrics,
   plan,
   loading,
+  language = "en",
 }: AtmosphericHeroProps) {
+  const t = getUiTranslations(language);
   if (!telemetry) {
     return (
       <div className="h-44 rounded-2xl bg-white border border-slate-200 animate-pulse" />
@@ -51,7 +56,7 @@ export function AtmosphericHero({
         />
 
         <StatCounter
-          label="Inversion Ceiling"
+          label={t.hero.inversionCeiling}
           value={`${telemetry.boundaryLayerHeightM}m`}
           subtext={`Wind ${telemetry.windSpeedKmh} km/h`}
           icon={<Layers className="w-3.5 h-3.5" />}
@@ -64,17 +69,17 @@ export function AtmosphericHero({
         />
 
         <StatCounter
-          label="Peak Safe Ventilation"
+          label={t.hero.peakSafeVentilation}
           value={telemetry.peakSafeWindow}
-          subtext="Thermal lift disperses ground smog"
+          subtext={t.hero.thermalLiftSubtext}
           icon={<Clock className="w-3.5 h-3.5" />}
           className="bg-emerald-50/70 border-emerald-200"
         />
 
         <StatCounter
-          label="Passive Exposure Load"
-          value={`~${baselineMetrics?.cigaretteEquivalent ?? 0} cigs/day`}
-          subtext="Unprotected outdoor equivalent"
+          label={t.hero.passiveExposureLoad}
+          value={`~${baselineMetrics?.cigaretteEquivalent ?? 0} ${t.hero.cigsPerDay}`}
+          subtext={t.hero.unprotectedSubtext}
           icon={<Cigarette className="w-3.5 h-3.5" />}
         />
       </div>

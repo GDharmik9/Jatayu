@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import type { SupportedLanguage } from "@jatayu/types";
 
-export const GEMINI_MODEL = "gemini-2.5-flash";
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 let cachedClient: GoogleGenAI | null = null;
 

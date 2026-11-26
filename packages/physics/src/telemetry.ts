@@ -40,19 +40,26 @@ export async function getTelemetryContext(
     const waqi = await waqiRes.json();
 
     const currentHour = new Date().getHours();
-    const hourlyBlh: number[] = meteo?.hourly?.boundary_layer_height || [];
-    const blh = Math.round(hourlyBlh[currentHour] ?? 210);
-    const windSpeedKmh = Number(meteo?.current?.wind_speed_10m ?? 4.2);
-    const temperatureC = Number(meteo?.current?.temperature_2m ?? 14.5);
+    const hourlyBlh: number[] = Array.isArray(meteo?.hourly?.boundary_layer_height)
+      ? meteo.hourly.boundary_layer_height
+      : [];
+    const rawBlh = Number(hourlyBlh[currentHour]);
+    const blh = Number.isFinite(rawBlh) ? Math.round(rawBlh) : 210;
+    const rawWind = Number(meteo?.current?.wind_speed_10m);
+    const windSpeedKmh = Number.isFinite(rawWind) ? rawWind : 4.2;
+    const rawTemp = Number(meteo?.current?.temperature_2m);
+    const temperatureC = Number.isFinite(rawTemp) ? rawTemp : 14.5;
 
-    const hasLiveAqi = waqi?.status === "ok" && typeof waqi?.data?.aqi === "number";
-    const aqi = hasLiveAqi ? waqi.data.aqi : preset.fallbackAqi;
-    const pm25 = hasLiveAqi
-      ? Number(waqi.data.iaqi?.pm25?.v ?? preset.fallbackPm25)
-      : preset.fallbackPm25;
-    const pm10 = hasLiveAqi
-      ? Number(waqi.data.iaqi?.pm10?.v ?? preset.fallbackPm10)
-      : preset.fallbackPm10;
+    const rawAqi = Number(waqi?.data?.aqi);
+    const hasLiveAqi =
+      waqi?.status === "ok" && Number.isFinite(rawAqi) && rawAqi > 0;
+    const aqi = hasLiveAqi ? rawAqi : preset.fallbackAqi;
+    const rawPm25 = Number(waqi?.data?.iaqi?.pm25?.v);
+    const pm25 =
+      hasLiveAqi && Number.isFinite(rawPm25) ? rawPm25 : preset.fallbackPm25;
+    const rawPm10 = Number(waqi?.data?.iaqi?.pm10?.v);
+    const pm10 =
+      hasLiveAqi && Number.isFinite(rawPm10) ? rawPm10 : preset.fallbackPm10;
 
     return {
       city: preset.name,

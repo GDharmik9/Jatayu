@@ -20,6 +20,46 @@ export interface CommunityApiResponse extends CommunityDigestResponse {
   reports: SmogReport[];
 }
 
+let cachedClientToken: { token: string; expiresAt: number } | null = null;
+
+export function clearClientTokenCache(): void {
+  cachedClientToken = null;
+}
+
+async function getClientToken(): Promise<string | null> {
+  if (
+    cachedClientToken &&
+    Date.now() < cachedClientToken.expiresAt - 30_000
+  ) {
+    return cachedClientToken.token;
+  }
+
+  try {
+    const res = await fetch("/api/auth/token", { method: "GET" });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { token?: string; expiresAt?: number };
+    if (data?.token && data?.expiresAt) {
+      cachedClientToken = { token: data.token, expiresAt: data.expiresAt };
+      return data.token;
+    }
+  } catch {
+    // Graceful fallback if token endpoint is unavailable in isolated unit tests
+  }
+  return null;
+}
+
+async function authorizedFetch(
+  url: string,
+  init: RequestInit = {}
+): Promise<Response> {
+  const token = await getClientToken();
+  const headers = new Headers(init.headers);
+  if (token) {
+    headers.set("x-jatayu-client-token", token);
+  }
+  return fetch(url, { ...init, headers });
+}
+
 export async function fetchPlan(payload: {
   city: string;
   lat: number;
@@ -27,7 +67,7 @@ export async function fetchPlan(payload: {
   profile: HouseholdProfile;
   preferredLanguage: SupportedLanguage;
 }): Promise<PlanApiResponse> {
-  const res = await fetch("/api/plan", {
+  const res = await authorizedFetch("/api/plan", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -42,7 +82,7 @@ export async function fetchPlan(payload: {
 export async function submitRoomAudit(
   formData: FormData
 ): Promise<RoomAuditResponse> {
-  const res = await fetch("/api/audit", {
+  const res = await authorizedFetch("/api/audit", {
     method: "POST",
     body: formData,
   });
@@ -59,7 +99,7 @@ export async function runWhatIfSimulation(payload: {
   profile: HouseholdProfile;
   preferredLanguage: SupportedLanguage;
 }): Promise<WhatIfSimulationResponse> {
-  const res = await fetch("/api/simulate", {
+  const res = await authorizedFetch("/api/simulate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -74,7 +114,7 @@ export async function runWhatIfSimulation(payload: {
 export async function fetchCommunityDigest(
   city: string
 ): Promise<CommunityApiResponse> {
-  const res = await fetch(
+  const res = await authorizedFetch(
     `/api/community?city=${encodeURIComponent(city)}`
   );
   const data = await res.json();
@@ -90,7 +130,7 @@ export async function submitSmogReport(payload: {
   category: SmogReport["category"];
   description: string;
 }): Promise<CommunityApiResponse> {
-  const res = await fetch("/api/community", {
+  const res = await authorizedFetch("/api/community", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
