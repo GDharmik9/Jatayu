@@ -3,7 +3,7 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 // Load root .env.local in monorepo setups if apps/web/.env.local is not used
-const rootEnvLocal = path.resolve(__dirname, ".env.local");
+const rootEnvLocal = path.resolve(__dirname, "../../.env.local");
 if (fs.existsSync(rootEnvLocal)) {
   const lines = fs.readFileSync(rootEnvLocal, "utf8").split(/\r?\n/);
   for (const line of lines) {
@@ -20,6 +20,8 @@ if (fs.existsSync(rootEnvLocal)) {
 }
 
 const nextConfig: NextConfig = {
+  output: "standalone",
+  outputFileTracingRoot: path.join(__dirname, "../../"),
   transpilePackages: ["@jatayu/types", "@jatayu/physics", "@jatayu/ai"],
 };
 

@@ -1,0 +1,12 @@
+node_modules/
+.git/
+.next/
+.turbo/
+dist/
+out/
+.env
+.env.local
+.env.*.local
+*.log
+*.tsbuildinfo
+apps/web/src/_archive/
