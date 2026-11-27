@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PRESET_CITIES } from "@jatayu/physics";
 import { DailyHabitRing } from "@/components/molecules";
+import { LungLoadTrackerCard } from "@/components/health/LungLoadTrackerCard";
 import { useHaptics } from "@/hooks/useHaptics";
 import { useHouseholdProfile } from "@/hooks/useHouseholdProfile";
 import { useTelemetryPlan } from "@/hooks/useTelemetryPlan";
@@ -44,6 +45,7 @@ export default function JatayuDashboard() {
   const [selectedCity, setSelectedCity] = useState(PRESET_CITIES[0].name);
   const [activeTab, setActiveTab] = useState<TabKey>("routine");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [wetMopCompleted, setWetMopCompleted] = useState(false);
 
   const { triggerHaptic } = useHaptics();
   const { telemetry, baseline, plan, loading, error, refreshPlan } =
@@ -52,7 +54,11 @@ export default function JatayuDashboard() {
   const habitStats = plan
     ? computeShieldScoreStats(plan.sustainableSwaps, completedSwapIds)
     : { shieldScore: 0, activeCount: 0, totalCount: 3 };
-  const streakDays = Math.max(1, completedSwapIds.length > 0 ? 3 : 1);
+  const shieldScoreWithHygiene = Math.min(
+    100,
+    habitStats.shieldScore + (wetMopCompleted ? 15 : 0)
+  );
+  const streakDays = Math.max(1, completedSwapIds.length > 0 || wetMopCompleted ? 3 : 1);
 
   return (
     <DashboardTemplate
@@ -116,10 +122,15 @@ export default function JatayuDashboard() {
       )}
 
       <DailyHabitRing
-        score={habitStats.shieldScore}
+        score={shieldScoreWithHygiene}
         streakDays={streakDays}
-        completedTasksCount={habitStats.activeCount}
-        totalTasksCount={habitStats.totalCount}
+        completedTasksCount={habitStats.activeCount + (wetMopCompleted ? 1 : 0)}
+        totalTasksCount={habitStats.totalCount + 1}
+      />
+
+      <LungLoadTrackerCard
+        profile={profile}
+        ambientPm25={telemetry?.pm25 ?? 180}
       />
 
       <TabPanelTemplate
@@ -140,6 +151,7 @@ export default function JatayuDashboard() {
                 routine={plan.dailyRoutine}
                 wellnessTips={plan.wellnessTips}
                 shelterInPlaceMode={plan.shelterInPlaceMode}
+                telemetry={telemetry}
               />
             )}
             {activeTab === "indoor" && (
@@ -148,6 +160,8 @@ export default function JatayuDashboard() {
                 telemetry={telemetry}
                 profile={profile}
                 language={language}
+                wetMopCompleted={wetMopCompleted}
+                onCompleteWetMop={() => setWetMopCompleted((prev) => !prev)}
               />
             )}
             {activeTab === "impact" && (
@@ -160,6 +174,7 @@ export default function JatayuDashboard() {
                 }}
                 city={selectedCity}
                 aqi={telemetry.aqi}
+                pm25={telemetry.pm25}
               />
             )}
             {activeTab === "community" && (

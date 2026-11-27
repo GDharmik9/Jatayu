@@ -36,9 +36,11 @@ export function TabPanelTemplate<T extends string>({
         {tabs.map((tab) => (
           <button
             key={tab.id}
+            id={`tab-${tab.id}`}
             role="tab"
             type="button"
             aria-selected={activeTab === tab.id}
+            aria-controls={`tabpanel-${tab.id}`}
             onClick={() => onTabChange(tab.id)}
             className={`px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition cursor-pointer ${
               activeTab === tab.id
@@ -52,11 +54,21 @@ export function TabPanelTemplate<T extends string>({
       </div>
 
       {loading && !hasData ? (
-        <div className="p-12 text-center bg-white rounded-2xl border border-slate-200 animate-pulse">
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-12 text-center bg-white rounded-2xl border border-slate-200 animate-pulse"
+        >
           <p className="text-slate-600 font-medium">{loadingMessage}</p>
         </div>
       ) : (
-        children
+        <div
+          role="tabpanel"
+          id={`tabpanel-${activeTab}`}
+          aria-labelledby={`tab-${activeTab}`}
+        >
+          {children}
+        </div>
       )}
     </>
   );

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Megaphone, Copy, Check, Send } from "lucide-react";
 import type { SmogReport, TelemetryContext } from "@jatayu/types";
 import { Button, Input, SeverityPill } from "@/components/atoms";
+import { CivicComplaintGenerator } from "@/components/community/CivicComplaintGenerator";
 import { useCommunityWatch } from "@/hooks/useCommunityWatch";
 import { formatEnumLabel } from "@/utils/formatters";
 
@@ -12,7 +13,10 @@ interface CommunityWatchSectionProps {
   telemetry: TelemetryContext;
 }
 
-export function CommunityWatchSection({ city }: CommunityWatchSectionProps) {
+export function CommunityWatchSection({
+  city,
+  telemetry,
+}: CommunityWatchSectionProps) {
   const { reports, digest, submitting, submitReport } = useCommunityWatch(city);
   const [neighborhood, setNeighborhood] = useState("");
   const [category, setCategory] =
@@ -33,7 +37,9 @@ export function CommunityWatchSection({ city }: CommunityWatchSectionProps) {
   };
 
   return (
-    <div className="grid lg:grid-cols-5 gap-6">
+    <div className="space-y-6">
+      <CivicComplaintGenerator city={city} telemetry={telemetry} />
+      <div className="grid lg:grid-cols-5 gap-6">
       <div className="lg:col-span-3 space-y-4">
         <form
           onSubmit={handleReportSubmit}
@@ -175,6 +181,7 @@ export function CommunityWatchSection({ city }: CommunityWatchSectionProps) {
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Share2 } from "lucide-react";
 import type { SustainableSwap } from "@jatayu/types";
 import { Button } from "@/components/atoms";
 import { SwapImpactCard } from "@/components/molecules";
+import { CleanBreathScorecardCanvas } from "@/components/impact/CleanBreathScorecardCanvas";
+import { CommuteSimulatorCard } from "@/components/impact/CommuteSimulatorCard";
+import type { CommuteImpactResult } from "@/utils/commuteLca";
 import { computeShieldScoreStats } from "@/utils/scoreCalculator";
 import { CleanBreathScorecardModal } from "./CleanBreathScorecardModal";
 
@@ -14,6 +17,7 @@ interface ImpactSwapsSectionProps {
   onToggleSwap: (id: string) => void;
   city: string;
   aqi: number;
+  pm25?: number;
 }
 
 export function ImpactSwapsSection({
@@ -22,10 +26,16 @@ export function ImpactSwapsSection({
   onToggleSwap,
   city,
   aqi,
+  pm25 = 180,
 }: ImpactSwapsSectionProps) {
   const [scorecardOpen, setScorecardOpen] = useState(false);
+  const [tripImpact, setTripImpact] = useState<CommuteImpactResult | null>(null);
   const { shieldScore, totalPmDrop, totalCo2, totalNox } =
     computeShieldScoreStats(swaps, completedIds);
+
+  const handleTripImpactChange = useCallback((impact: CommuteImpactResult) => {
+    setTripImpact(impact);
+  }, []);
 
   return (
     <div className="space-y-5">
@@ -63,6 +73,19 @@ export function ImpactSwapsSection({
           />
         ))}
       </div>
+
+      <CommuteSimulatorCard
+        ambientPm25={pm25}
+        onImpactChange={handleTripImpactChange}
+      />
+
+      <CleanBreathScorecardCanvas
+        city={city}
+        pm25SparedMg={tripImpact?.personalPm25AvoidedMg ?? totalPmDrop}
+        co2SavedKg={Number(
+          ((tripImpact?.communityCo2SavedKg ?? 0) + Number(totalCo2 || 0)).toFixed(2)
+        )}
+      />
 
       <CleanBreathScorecardModal
         open={scorecardOpen}
