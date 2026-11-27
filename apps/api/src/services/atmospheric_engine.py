@@ -43,9 +43,12 @@ class AtmosphericTelemetryInput(BaseModel):
     hour_of_day: float = Field(..., ge=0.0, lt=24.0, description="Local decimal hour (0.0–23.99).")
     month: int = Field(..., ge=1, le=12, description="Calendar month (1–12).")
     ambient_pm25: float = Field(..., ge=0.0, description="Ambient PM2.5 concentration (µg/m³).")
+    ambient_pm10: float = Field(default=0.0, ge=0.0, description="Ambient PM10 concentration (µg/m³).")
     pblh_meters: float = Field(..., ge=0.0, description="Planetary Boundary Layer Height (m).")
     wind_speed_mps: float = Field(..., ge=0.0, description="Surface wind speed (m/s).")
     solar_radiation_w_m2: float = Field(..., ge=0.0, description="Downward solar irradiance (W/m²).")
+    relative_humidity_pct: float = Field(default=55.0, ge=0.0, le=100.0, description="Relative humidity (%).")
+    visibility_meters: float = Field(default=2000.0, ge=0.0, description="Horizontal visibility (m).")
 
 
 class FumigationAlert(BaseModel):
@@ -142,10 +145,34 @@ def evaluate_atmospheric_telemetry(
         data.month, data.pblh_meters, data.wind_speed_mps
     )
 
+    dense_fog_lock = (
+        data.relative_humidity_pct > 85.0 or data.visibility_meters < 500.0
+    )
+    dust_storm_lock = data.ambient_pm10 > 500.0 or (
+        data.ambient_pm10 > 250.0
+        and data.ambient_pm25 > 0.0
+        and (data.ambient_pm10 / data.ambient_pm25) >= 3.0
+    )
+
     if fumigation_alert.active:
         status: WindowStatus = "LOCKED"
         start_time, end_time = "11:00", "15:00"
         reason = fumigation_alert.reason
+    elif dense_fog_lock:
+        status = "LOCKED"
+        start_time, end_time = "12:30", "15:30"
+        reason = (
+            f"Dense Fog / Wet Smog Lock (RH {data.relative_humidity_pct:.0f}%, "
+            f"visibility {data.visibility_meters:.0f}m): hygroscopic aerosol swelling "
+            "overrides thermal lift. Keep windows locked."
+        )
+    elif dust_storm_lock:
+        status = "LOCKED"
+        start_time, end_time = "13:00", "15:00"
+        reason = (
+            f"Dust Storm Resuspension Lock (PM10 {data.ambient_pm10:.0f} µg/m³): "
+            "high winds are lifting coarse dust. Keep windows sealed despite high dispersion."
+        )
     elif vc >= VC_CONVECTIVE_THRESHOLD_M2_S and 11.0 <= data.hour_of_day <= 15.0:
         status = "OPTIMAL"
         start_time, end_time = "11:00", "15:00"

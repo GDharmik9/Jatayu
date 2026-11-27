@@ -19,7 +19,13 @@
 - `useHaptics`: Exposes `triggerHaptic(type)` (`"light" | "success" | "caution" | "danger" | "celebrate"`) via `navigator.vibrate`.
 - `usePwaAndNotifications`: Registers `/sw.js`, captures `beforeinstallprompt`, manages `Notification.permission`, and triggers `installPwa()` / `requestNotifications()`.
 
-## 6. Hook & Utility Tests
-- `apps/web/src/__tests__/hooks.and.utils.test.ts`: Tests `localStorageAdapter` (`getStoredItem`/`setStoredItem`), `useHouseholdProfile` persistence, `calculateShieldScore`, and `formatters`.
-- `apps/web/src/hooks/__tests__/`: `useHouseholdProfile.test.ts`, `useVoiceInput.test.ts`, `useTelemetryPlan.test.ts`, `useCommunityWatch.test.ts`, `useHapticsAndPwa.test.ts` (verified via `@testing-library/react` + `jsdom`).
-- `apps/web/src/utils/__tests__/scoreCalculator.test.ts`: Verifies Household Shield Score and capped PM2.5 reduction math.
+## 6. `useAtmosphericTelemetry` (`hooks/useAtmosphericTelemetry.ts`)
+- Evaluates `VC`, dispersion classification, morning fumigation risk, dense-fog (`RH > 85%` / `vis < 500m`) and dust-storm (`PM10 > 500`) locks via `POST /api/telemetry/evaluate-inversion` with deterministic offline fallback (`evaluateAtmosphericTelemetryLocal`).
+
+## 7. `useUserLocation` (`hooks/useUserLocation.ts`)
+- Implements 3-tier location resolution: `navigator.geolocation` (with `Permissions-Policy: geolocation=(self)`), BigDataCloud IP fallback (`needsConfirmation` prompt), `ExposureAdjustment` (`STANDARD`, `ARTERIAL_ROAD` +15%, `CONSTRUCTION_ZONE` +25%), and cross-hook sync via `jatayu-location-changed` + `localStorage`.
+
+## 8. Hook & Utility Tests
+- `apps/web/src/__tests__/hooks.and.utils.test.ts`: Tests `localStorageAdapter`, `useHouseholdProfile` persistence, `calculateShieldScore`, and `formatters`.
+- `apps/web/src/hooks/__tests__/`: `useHouseholdProfile.test.ts`, `useVoiceInput.test.ts`, `useTelemetryPlan.test.ts`, `useCommunityWatch.test.ts`, `useHapticsAndPwa.test.ts`, `useAtmosphericTelemetry.test.ts`, `useUserLocation.test.ts`.
+- `apps/web/src/utils/__tests__/`: `scoreCalculator.test.ts`, `indoorChemistry.test.ts`, `cadrCalculator.test.ts`, `exposureCalculator.test.ts`, `commuteLca.test.ts`, `complaintTemplates.test.ts`, `notificationPolicy.test.ts`.

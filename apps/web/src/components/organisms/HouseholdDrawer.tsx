@@ -183,6 +183,30 @@ export function HouseholdDrawer({
             </div>
           </div>
 
+          <div>
+            <label
+              htmlFor="drawer-floor-level"
+              className="block text-xs font-bold uppercase text-slate-500 mb-1"
+            >
+              Floor Level (High-Rise Shear / Inversion Adjustment)
+            </label>
+            <select
+              id="drawer-floor-level"
+              value={draft.floorLevel ?? "Ground–5th"}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  floorLevel: e.target.value as HouseholdProfile["floorLevel"],
+                })
+              }
+              className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+            >
+              <option value="Ground–5th">Ground–5th Floor</option>
+              <option value="6th–15th">6th–15th Floor</option>
+              <option value="16th+">16th+ Floor (High-Rise)</option>
+            </select>
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label

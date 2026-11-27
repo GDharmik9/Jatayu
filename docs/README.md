@@ -13,10 +13,12 @@ Welcome to the **Jatayu ("Atmospheric Intelligence for Families")** engineering 
    - [.ai/CONTEXT.md](../.ai/CONTEXT.md) · [.ai/CODING_STANDARDS.md](../.ai/CODING_STANDARDS.md) — Atmospheric physics & code standards
 
 2. **01 — Architecture (`docs/01-architecture/`):**
+   - [CURRENT_STATE_AND_MODULES.md](./01-architecture/CURRENT_STATE_AND_MODULES.md) — **Current state of all 6 chunks, FastAPI/Next.js endpoints, edge-case safeguards & deploy map**
    - [HLD.md](./01-architecture/HLD.md) — High-Level Design & System Context
    - [LLD.md](./01-architecture/LLD.md) — Low-Level Design & Fallback State Machines
    - [SYSTEM_DESIGN.md](./01-architecture/SYSTEM_DESIGN.md) — Latency Budgets, Resilience & Scalability
    - [MONOREPO_STRUCTURE.md](./01-architecture/MONOREPO_STRUCTURE.md) — Turborepo + pnpm Dependency Graph
+   - [GCP_CLOUD_RUN.md](./01-architecture/GCP_CLOUD_RUN.md) — Cloud Run & Docker deployment architecture
    - ADRs: [ADR-001 (Non-Destructive Code)](./01-architecture/adr/ADR-001-non-destructive-code.md) · [ADR-002 (Boundary Layer Physics)](./01-architecture/adr/ADR-002-boundary-layer-physics.md) · [ADR-003 (Atomic Frontend)](./01-architecture/adr/ADR-003-atomic-frontend.md)
 
 3. **02 — LLM & AI (`docs/02-llm-and-ai/`):**
@@ -41,5 +43,5 @@ Welcome to the **Jatayu ("Atmospheric Intelligence for Families")** engineering 
 
 6. **05 — Testing & QA (`docs/05-testing-and-qa/`):**
    - [TESTING_STRATEGY.md](./05-testing-and-qa/TESTING_STRATEGY.md) — Unit, Integration, Component & E2E test pyramid
-   - [COMPONENT_TEST_MATRIX.md](./05-testing-and-qa/COMPONENT_TEST_MATRIX.md) — Complete test file matrix (**25 files · 79 tests**)
+   - [COMPONENT_TEST_MATRIX.md](./05-testing-and-qa/COMPONENT_TEST_MATRIX.md) — Complete test file matrix (**39 Vitest files · 114 tests + 17 pytest tests**)
    - [DEMO_VERIFICATION_CHECKLIST.md](./05-testing-and-qa/DEMO_VERIFICATION_CHECKLIST.md) — End-to-end verification checklist

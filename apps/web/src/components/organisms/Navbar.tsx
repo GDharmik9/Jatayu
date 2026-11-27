@@ -4,12 +4,15 @@ import { Settings2, Globe } from "lucide-react";
 import { PRESET_CITIES } from "@jatayu/physics";
 import type { HouseholdProfile, SupportedLanguage } from "@jatayu/types";
 import { JatayuLogo } from "@/components/atoms";
+import LocationPicker from "@/components/navigation/LocationPicker";
+import type { UserLocation } from "@/hooks/useUserLocation";
 import { getUiTranslations } from "@/i18n/translations";
 import { countHouseholdMembers } from "@/utils/formatters";
 
 interface NavbarProps {
   city: string;
   onCityChange: (city: string) => void;
+  onLocationChange?: (location: UserLocation) => void;
   language: SupportedLanguage;
   onLangChange: (lang: SupportedLanguage) => void;
   profile: HouseholdProfile;
@@ -19,6 +22,7 @@ interface NavbarProps {
 export function Navbar({
   city,
   onCityChange,
+  onLocationChange,
   language,
   onLangChange,
   profile,
@@ -43,6 +47,12 @@ export function Navbar({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <LocationPicker
+            onLocationChange={(loc) => {
+              onCityChange(loc.city);
+              onLocationChange?.(loc);
+            }}
+          />
           <select
             aria-label="Select City"
             value={city}

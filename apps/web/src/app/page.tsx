@@ -7,6 +7,7 @@ import { LungLoadTrackerCard } from "@/components/health/LungLoadTrackerCard";
 import { useHaptics } from "@/hooks/useHaptics";
 import { useHouseholdProfile } from "@/hooks/useHouseholdProfile";
 import { useTelemetryPlan } from "@/hooks/useTelemetryPlan";
+import { useUserLocation } from "@/hooks/useUserLocation";
 import { getUiTranslations } from "@/i18n/translations";
 import { computeShieldScoreStats } from "@/utils/scoreCalculator";
 import {
@@ -42,7 +43,10 @@ export default function JatayuDashboard() {
     { id: "community", label: t.tabs.community },
   ] as const;
 
-  const [selectedCity, setSelectedCity] = useState(PRESET_CITIES[0].name);
+  const { location: userLocation } = useUserLocation();
+  const [selectedCity, setSelectedCity] = useState(
+    userLocation.city || PRESET_CITIES[0].name
+  );
   const [activeTab, setActiveTab] = useState<TabKey>("routine");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [wetMopCompleted, setWetMopCompleted] = useState(false);
@@ -102,6 +106,19 @@ export default function JatayuDashboard() {
         )
       }
     >
+      {telemetry?.sourceMode === "FALLBACK" && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 flex items-center justify-between gap-2"
+        >
+          <span>
+            Showing cached / deterministic forecast (Offline-Safe Mode) — DIY
+            hacks, mopping guides, and calculators remain 100% available.
+          </span>
+        </div>
+      )}
+
       {error && (
         <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900 flex items-center justify-between gap-3">
           <span>

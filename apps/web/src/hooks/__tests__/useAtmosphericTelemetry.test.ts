@@ -44,4 +44,31 @@ describe("evaluateAtmosphericTelemetryLocal", () => {
     expect(res.fumigation_risk).toBe(true);
     expect(res.window_status).toBe("LOCKED");
   });
+
+  it("locks ventilation during dense fog (RH > 85%) or dust storms (PM10 > 500)", () => {
+    const fog = evaluateAtmosphericTelemetryLocal({
+      hour_of_day: 13.0,
+      month: 1,
+      ambient_pm25: 180,
+      pblh_meters: 850,
+      wind_speed_mps: 8.0,
+      solar_radiation_w_m2: 300,
+      relative_humidity_pct: 92,
+      visibility_meters: 350,
+    });
+    expect(fog.window_status).toBe("LOCKED");
+    expect(fog.reason).toContain("Dense Fog");
+
+    const dust = evaluateAtmosphericTelemetryLocal({
+      hour_of_day: 13.0,
+      month: 2,
+      ambient_pm25: 120,
+      ambient_pm10: 560,
+      pblh_meters: 850,
+      wind_speed_mps: 8.5,
+      solar_radiation_w_m2: 500,
+    });
+    expect(dust.window_status).toBe("LOCKED");
+    expect(dust.reason).toContain("Dust Storm");
+  });
 });

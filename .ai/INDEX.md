@@ -9,7 +9,8 @@
 | Section | Document | Purpose |
 | :--- | :--- | :--- |
 | **Portal** | [docs/README.md](../docs/README.md) | Master documentation map & reading order |
-| **01 Architecture** | [HLD.md](../docs/01-architecture/HLD.md) | System context, data flow, external APIs |
+| **01 Architecture** | [CURRENT_STATE_AND_MODULES.md](../docs/01-architecture/CURRENT_STATE_AND_MODULES.md) | Complete current-state reference (Chunks 1–6, FastAPI, edge cases) |
+| | [HLD.md](../docs/01-architecture/HLD.md) | System context, data flow, external APIs |
 | | [LLD.md](../docs/01-architecture/LLD.md) | Module internals, state machines, caching, fallbacks |
 | | [SYSTEM_DESIGN.md](../docs/01-architecture/SYSTEM_DESIGN.md) | Latency budgets (<2s vision), fault tolerance, rate limits |
 | | [MONOREPO_STRUCTURE.md](../docs/01-architecture/MONOREPO_STRUCTURE.md) | Turborepo + pnpm dependency graph |
@@ -50,7 +51,9 @@
 
 | Layer | Path | Key Modules |
 | :--- | :--- | :--- |
-| **App & API** | `apps/web/src/app/` | `layout.tsx`, `page.tsx`, `api/{plan,audit,simulate,community}/route.ts` |
+| **App & API** | `apps/web/src/app/` | `layout.tsx`, `page.tsx`, `api/{plan,audit,simulate,community,health,openapi.json}/route.ts` |
+| **FastAPI (`apps/api`)** | `apps/api/src/` | `main.py`, `services/{atmospheric_engine,telemetry_service,vision_audit_service,health_exposure_engine,transport_lca_service,complaint_service}.py`, `routes/{telemetry,indoor,health,transport,community}.py` |
+| **Feature Cards** | `apps/web/src/components/` | `navigation/LocationPicker`, `indoor/{KitchenShieldCard,CRBoxSizerCard,VisionAuditCard,SurfaceHygieneCard}`, `health/LungLoadTrackerCard`, `impact/{CommuteSimulatorCard,CleanBreathScorecardCanvas}`, `community/CivicComplaintGenerator` |
 | **Atoms** | `apps/web/src/components/atoms/` | `Badge`, `Button`, `SeverityPill`, `StatCounter`, `IconBox`, `RiskBorder`, `Spinner`, `Input` |
 | **Molecules** | `apps/web/src/components/molecules/` | `AqiGaugeCard`, `MemberStepper`, `SensitivityChipGroup`, `RoutineTimelineItem`, `HackCard`, `SwapImpactCard`, `WellnessTipCard`, `QuickPromptChips`, `VoiceMicButton` |
 | **Organisms** | `apps/web/src/components/organisms/` | `Navbar`, `AtmosphericHero`, `HouseholdDrawer`, `SafeRoutineSection`, `IndoorAuditSection`, `RoomVisionScanner`, `ImpactSwapsSection`, `CleanBreathScorecardModal`, `CommunityWatchSection`, `WhatIfChatBar` |

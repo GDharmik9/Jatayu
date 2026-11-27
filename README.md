@@ -10,7 +10,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x%20Strict-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![Gemini](https://img.shields.io/badge/Google%20GenAI-gemini--3.5--flash--lite-4285F4?style=flat-square&logo=google)](https://ai.google.dev/)
 [![Turborepo](https://img.shields.io/badge/Turborepo-pnpm%20Workspaces-EF4444?style=flat-square&logo=turborepo)](https://turbo.build/)
-[![Vitest](https://img.shields.io/badge/Vitest-30%20Suites%20%7C%2094%20Tests-6E9F18?style=flat-square&logo=vitest)](https://vitest.dev/)
+[![Vitest](https://img.shields.io/badge/Vitest-39%20Suites%20%7C%20114%20Tests-6E9F18?style=flat-square&logo=vitest)](https://vitest.dev/)
 
 [**📚 Documentation Portal (`docs/README.md`)**](./docs/README.md) · [**🏗️ Architecture (`HLD`)**](./docs/01-architecture/HLD.md) · [**🤖 AI & Guardrails**](./docs/02-llm-and-ai/LLM_ARCHITECTURE.md) · [**🔌 API Contracts**](./docs/03-backend/API_SPECIFICATION.md) · [**⚛️ Atomic UI**](./docs/04-frontend/ATOMIC_DESIGN_SYSTEM.md) · [**🧪 QA & Tests**](./docs/05-testing-and-qa/TESTING_STRATEGY.md)
 

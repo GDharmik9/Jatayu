@@ -11,8 +11,11 @@
 | **API** | `apps/web/src/app/api/audit/route.test.ts` | Returns 400 when `image` missing; returns `RoomAuditResponse` on valid FormData |
 | **API** | `apps/web/src/app/api/simulate/route.test.ts` | Returns `WhatIfSimulationResponse` for user scenario |
 | **API** | `apps/web/src/app/api/community/route.test.ts` | `GET` returns seeded reports + digest; `POST` prepends new report |
-| **Hooks** | `apps/web/src/hooks/__tests__/*.test.ts` | `useHouseholdProfile`, `useVoiceInput`, `useTelemetryPlan`, `useCommunityWatch`, `useHaptics`, `usePwaAndNotifications` |
-| **Utils** | `apps/web/src/utils/__tests__/scoreCalculator.test.ts` | Shield Score calculation and 85% PM2.5 reduction cap |
+| **Hooks** | `apps/web/src/hooks/__tests__/*.test.ts` | `useHouseholdProfile`, `useVoiceInput`, `useTelemetryPlan`, `useCommunityWatch`, `useHaptics`, `usePwaAndNotifications`, `useAtmosphericTelemetry`, `useUserLocation` |
+| **Utils** | `apps/web/src/utils/__tests__/*.test.ts` | `scoreCalculator`, `indoorChemistry` (19-day carbon cliff), `cadrCalculator`, `exposureCalculator`, `commuteLca`, `complaintTemplates`, `notificationPolicy` (Quiet Hours) |
+| **Indoor UI** | `apps/web/src/components/indoor/KitchenShieldCard.test.tsx` | Carbon filter Day 19+ saturation banner & appliance controls |
+| **A11y & Routes** | `apps/web/src/__tests__/a11y.and.routes.test.tsx` | Skip link, `<main>` landmark, ARIA `tab`/`tabpanel`, `/api/health`, `manifest.ts` |
+| **FastAPI (`pytest`)** | `apps/api/tests/test_*.py` (**17 tests**) | `test_atmospheric_engine.py`, `test_telemetry_service.py`, `test_indoor_route.py`, `test_indoor_routes.py`, `test_health_routes.py`, `test_transport_routes.py`, `test_community_routes.py` |
 | **Atoms** | `atoms/atoms.test.tsx` & `atoms/__tests__/atoms.test.tsx` | `Badge`, `Button`, `SeverityPill`, `StatCounter`, `IconBox`, `RiskBorder`, `Spinner`, `Input`, `TextInput`, `JatayuLogo` |
 | **Molecules** | `molecules/molecules.test.tsx` & `molecules/__tests__/molecules.test.tsx` | `AqiGaugeCard`, `MemberStepper`, `SensitivityChipGroup`, `RoutineTimelineItem`, `HackCard`, `SwapImpactCard`, `WellnessTipCard`, `QuickPromptChips`, `VoiceMicButton`, `DailyHabitRing` |
 | **Organisms** | `organisms/organisms.test.tsx` & `organisms/__tests__/organisms.test.tsx` | `Navbar`, `AtmosphericHero`, `HouseholdDrawer`, `SafeRoutineSection`, `IndoorAuditSection`, `ImpactSwapsSection`, `CleanBreathScorecardModal`, `CommunityWatchSection`, `WhatIfChatBar` |

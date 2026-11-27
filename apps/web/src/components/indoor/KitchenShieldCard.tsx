@@ -261,6 +261,15 @@ export function KitchenShieldCard({ profile }: { profile: HouseholdProfile }) {
         </div>
       )}
 
+      {/* Negative Pressure Make-up Air Tip for Ducted Chimneys */}
+      {hoodType === "DUCTED_EXTERNAL" && (
+        <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-950 font-medium">
+          💡 <strong>Make-Up Air Tip:</strong> Crack a small window furthest
+          from street traffic just 1 inch to provide clean make-up air for the
+          chimney exhaust and prevent negative-pressure smog drafts.
+        </div>
+      )}
+
       {/* Clinical Advisory Banner */}
       <div
         className={`p-3 rounded-xl border text-xs flex items-start gap-2 ${

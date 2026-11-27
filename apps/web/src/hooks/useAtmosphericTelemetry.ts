@@ -32,9 +32,12 @@ export interface AtmosphericTelemetryPayload {
   hour_of_day: number;
   month: number;
   ambient_pm25: number;
+  ambient_pm10?: number;
   pblh_meters: number;
   wind_speed_mps: number;
   solar_radiation_w_m2: number;
+  relative_humidity_pct?: number;
+  visibility_meters?: number;
 }
 
 const MONTHLY_MLH_DILUTION_PER_100M: Record<number, number> = {
@@ -75,6 +78,13 @@ export function evaluateAtmosphericTelemetryLocal(
     ? "High Risk Morning Fumigation (07:30–10:00): rising solar heat is breaking the nocturnal inversion and mixing aloft residual PM2.5 down to breathing height."
     : "No active morning fumigation entrainment detected.";
 
+  const rhPct = input.relative_humidity_pct ?? 55;
+  const visM = input.visibility_meters ?? 2000;
+  const pm10 = input.ambient_pm10 ?? 0;
+  const denseFogLock = rhPct > 85 || visM < 500;
+  const dustStormLock =
+    pm10 > 500 || (pm10 > 250 && input.ambient_pm25 > 0 && pm10 / input.ambient_pm25 >= 3);
+
   let windowStatus: WindowStatus = "LOCKED";
   let startTime = "11:00";
   let endTime = "15:00";
@@ -83,6 +93,16 @@ export function evaluateAtmosphericTelemetryLocal(
   if (fumigationRisk) {
     windowStatus = "LOCKED";
     reason = fumigationReason;
+  } else if (denseFogLock) {
+    windowStatus = "LOCKED";
+    startTime = "12:30";
+    endTime = "15:30";
+    reason = `Dense Fog / Wet Smog Lock (RH ${Math.round(rhPct)}%, visibility ${Math.round(visM)}m): hygroscopic aerosol swelling overrides thermal lift. Keep windows locked.`;
+  } else if (dustStormLock) {
+    windowStatus = "LOCKED";
+    startTime = "13:00";
+    endTime = "15:00";
+    reason = `Dust Storm Resuspension Lock (PM10 ${Math.round(pm10)} µg/m³): high winds are lifting coarse dust. Keep windows sealed despite high dispersion.`;
   } else if (
     currentVc >= 6000 &&
     input.hour_of_day >= 11.0 &&

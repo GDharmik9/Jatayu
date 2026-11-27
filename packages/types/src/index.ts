@@ -40,6 +40,7 @@ export interface HouseholdProfile {
     | "Apartment (Main Road Facing)"
     | "Apartment (Inner Lane/Park)"
     | "Independent House";
+  floorLevel?: "Ground–5th" | "6th–15th" | "16th+";
   purifiersOwned: number;
   cookingFuel: "LPG / Piped Gas" | "Electric / Induction" | "Solid Fuel / Biomass";
   ventilationSetup:

@@ -11,6 +11,7 @@ from src.services.atmospheric_engine import (
     compute_24h_safe_windows,
     evaluate_atmospheric_telemetry,
 )
+from src.services.telemetry_service import fetch_live_telemetry_for_coords
 
 router = APIRouter()
 
@@ -75,3 +76,12 @@ def safe_window_forecast(
         optimal_window_summary=summary,
         hourly_windows=windows,
     )
+
+
+@router.get("/live-coords")
+async def live_coords(
+    latitude: float = Query(..., ge=-90.0, le=90.0),
+    longitude: float = Query(..., ge=-180.0, le=180.0),
+) -> dict[str, object]:
+    """Fetch nearest WAQI station & Open-Meteo PBLH/wind for exact coordinates."""
+    return await fetch_live_telemetry_for_coords(latitude, longitude)

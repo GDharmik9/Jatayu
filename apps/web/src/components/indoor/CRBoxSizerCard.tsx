@@ -9,8 +9,12 @@ export function CRBoxSizerCard() {
   const [widthFt, setWidthFt] = useState(12.5);
   const [heightFt, setHeightFt] = useState(10);
   const [targetACH, setTargetACH] = useState<4 | 6>(6);
+  const [existingPurifierCfm, setExistingPurifierCfm] = useState(150);
 
   const result = calculateRoomCADR(lengthFt, widthFt, heightFt, targetACH);
+  const existingPurifierAch = Number(
+    ((existingPurifierCfm * 60) / result.roomVolumeCuFt).toFixed(1)
+  );
 
   return (
     <section
@@ -151,6 +155,30 @@ export function CRBoxSizerCard() {
             {result.commercialHepaCostRangeInr.max.toLocaleString()}
           </p>
         </div>
+      </div>
+
+      {/* Existing Purifier Sizing Check */}
+      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label htmlFor="existing-purifier-cfm" className="font-semibold text-slate-700">
+            Existing Bedroom Purifier CADR (CFM)
+          </label>
+          <input
+            id="existing-purifier-cfm"
+            type="number"
+            min={0}
+            max={600}
+            value={existingPurifierCfm}
+            onChange={(e) => setExistingPurifierCfm(Number(e.target.value) || 0)}
+            className="w-24 px-2 py-1 rounded border border-slate-300 bg-white font-mono text-right"
+          />
+        </div>
+        {existingPurifierCfm > 0 && existingPurifierAch < 2 && (
+          <p className="text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2.5 font-medium">
+            ⚠️ Purifier undersized for this room volume ({existingPurifierAch} ACH).
+            Move it into a closed bedroom during sleeping hours to achieve true 5 ACH protection.
+          </p>
+        )}
       </div>
 
       {/* Local India Assembly Guide */}
