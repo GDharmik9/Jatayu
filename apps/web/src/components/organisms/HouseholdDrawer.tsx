@@ -33,6 +33,15 @@ export function HouseholdDrawer({
     setDraft(profile);
   }, [profile, open]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const toggleSensitivity = (item: RespiratorySensitivity) => {
@@ -45,12 +54,20 @@ export function HouseholdDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-xs">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="household-drawer-title"
+      className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-xs"
+    >
       <div className="w-full max-w-md bg-white h-full overflow-y-auto p-6 shadow-2xl flex flex-col justify-between">
         <div className="space-y-5">
           <div className="flex items-center justify-between border-b border-slate-200 pb-3">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2
+                id="household-drawer-title"
+                className="text-lg font-bold text-slate-900"
+              >
                 Personalize Your Family Shield
               </h2>
               <p className="text-xs text-slate-500">
@@ -118,10 +135,14 @@ export function HouseholdDrawer({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+              <label
+                htmlFor="drawer-purifiers"
+                className="block text-xs font-bold uppercase text-slate-500 mb-1"
+              >
                 Air Purifiers
               </label>
               <select
+                id="drawer-purifiers"
                 value={draft.purifiersOwned}
                 onChange={(e) =>
                   setDraft({ ...draft, purifiersOwned: Number(e.target.value) })
@@ -134,10 +155,14 @@ export function HouseholdDrawer({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+              <label
+                htmlFor="drawer-fuel"
+                className="block text-xs font-bold uppercase text-slate-500 mb-1"
+              >
                 Cooking Fuel
               </label>
               <select
+                id="drawer-fuel"
                 value={draft.cookingFuel}
                 onChange={(e) =>
                   setDraft({
@@ -160,10 +185,14 @@ export function HouseholdDrawer({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+              <label
+                htmlFor="drawer-commute"
+                className="block text-xs font-bold uppercase text-slate-500 mb-1"
+              >
                 Primary Commute
               </label>
               <select
+                id="drawer-commute"
                 value={draft.primaryCommute}
                 onChange={(e) =>
                   setDraft({
@@ -182,10 +211,14 @@ export function HouseholdDrawer({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase text-slate-500 mb-1">
+              <label
+                htmlFor="drawer-distance"
+                className="block text-xs font-bold uppercase text-slate-500 mb-1"
+              >
                 One-Way Distance ({draft.commuteDistanceKm} km)
               </label>
               <input
+                id="drawer-distance"
                 type="range"
                 min={0}
                 max={40}

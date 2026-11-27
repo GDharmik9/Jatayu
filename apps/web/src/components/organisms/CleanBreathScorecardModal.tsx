@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import { Check, Copy, Download, X } from "lucide-react";
 import { Button, JatayuLogo } from "@/components/atoms";
@@ -27,6 +27,15 @@ export function CleanBreathScorecardModal({
   const cardRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const handleDownloadPng = async () => {
@@ -48,10 +57,18 @@ export function CleanBreathScorecardModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="scorecard-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
+    >
       <div className="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-slate-900">
+          <h3
+            id="scorecard-modal-title"
+            className="font-bold text-slate-900"
+          >
             Family Clean Breath Scorecard
           </h3>
           <button

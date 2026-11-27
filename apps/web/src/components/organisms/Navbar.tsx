@@ -56,8 +56,8 @@ export function Navbar({
             ))}
           </select>
 
-          <div className="hidden md:flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs font-semibold">
-            <Globe className="w-3.5 h-3.5 text-slate-500 mx-1.5" />
+          <div className="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs font-semibold">
+            <Globe className="w-3.5 h-3.5 text-slate-500 mx-1 hidden sm:block" />
             {(
               [
                 { code: "en", label: "EN" },

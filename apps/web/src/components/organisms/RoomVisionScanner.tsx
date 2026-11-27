@@ -71,6 +71,7 @@ export function RoomVisionScanner({
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <Input
             type="text"
+            aria-label="Room context note"
             value={roomNote}
             onChange={(e) => setRoomNote(e.target.value)}
             placeholder="e.g., Kids bedroom window"
